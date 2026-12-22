@@ -24,7 +24,8 @@ use super::{
 };
 use crate::{
     EscrowError, EscrowSettled, InvoiceEscrow, StarfundEscrow, SettlementConfig,
-    SettlementBatchStatus, SettlementReadiness, SettlementResult, SmeWithdrew, YieldTier,
+    SettlementBatchStatus, SettlementBlockedReason, SettlementReadiness, SettlementResult,
+    SmeWithdrew, YieldTier,
 };
 use soroban_sdk::{
     symbol_short,
@@ -185,6 +186,7 @@ fn withdraw_emits_event() {
             amount: TARGET,
             recipient: sme,
             fee: 0,
+            gross: TARGET,
         },
         "SmeWithdrew payload must carry the net payout"
     );
@@ -373,6 +375,7 @@ fn withdraw_event_reports_fee_and_net_from_shared_helper() {
             amount: expected_net,
             recipient: sme,
             fee: expected_fee,
+            gross: TARGET,
         }
         .to_xdr(&env, &contract_id)
     );
@@ -2282,6 +2285,7 @@ fn test_settlement_readiness_open_not_ready() {
             legal_hold_active: false,
             maturity_reached: true, // maturity == 0 ⇒ vacuously reached
             ready_now: false,
+            blocked_reason: Some(SettlementBlockedReason::NotFunded),
         }
     );
     assert!(!r.ready_now);
